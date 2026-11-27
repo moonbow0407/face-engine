@@ -1,6 +1,6 @@
 {
   "name": "face-engine",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MMD（PMX）模型捏脸网页引擎：戳脸、拉脸、捧脸、音游",
   "license": "MIT",
   "type": "module",
