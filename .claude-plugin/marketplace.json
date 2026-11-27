@@ -1,0 +1,11 @@
+{
+  "name": "face-engine",
+  "owner": { "name": "moonbow0407", "url": "https://github.com/moonbow0407" },
+  "plugins": [
+    {
+      "name": "pinch-face",
+      "source": "./",
+      "description": "给 MMD（PMX）模型角色做捏脸网页（戳脸、拉脸、捧脸、音游）的工作指导，配套 face-engine 引擎与命令行工具"
+    }
+  ]
+}

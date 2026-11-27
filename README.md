@@ -4,10 +4,26 @@ MMD（PMX）模型的捏脸网页引擎：戳脸、单手 / 双手拉脸、捧�
 
 每个角色一个站点仓库，只放角色配置和素材；引擎作为依赖引用，改进一次所有角色都能用上，各站自己决定什么时候升级。
 
-## 做一个角色
+## 让 AI 帮你做：安装 pinch-face skill
+
+pinch-face 是一套给编码 agent 的工作指导（[skills/pinch-face/SKILL.md](skills/pinch-face/SKILL.md)）：做成什么样、哪些不能碰、有哪些现成工具、怎么验收。装好之后对 agent 说"给 XX 做一个捏脸"，给它一个 .pmx 模型就行。
+
+**Claude Code**（2.1.275 及以上）：
+
+```
+/plugin install pinch-face --marketplace moonbow0407/face-engine
+```
+
+旧版本分两步：`/plugin marketplace add moonbow0407/face-engine`，再 `/plugin install pinch-face@face-engine`。
+
+**其它 agent**（Codex、Cursor、Gemini CLI……）：把 [skills/pinch-face/](skills/pinch-face/) 文件夹复制到它的 skill 目录；不支持 skill 的，在它的全局说明（如 `AGENTS.md`）里写一句"做捏脸网页时先读 https://github.com/moonbow0407/face-engine/blob/main/skills/pinch-face/SKILL.md"。
+
+skill 会让 agent 自己用下面的命令建站，引擎、文档随依赖一起装好。
+
+## 自己动手做一个角色
 
 ```bash
-npx github:<用户>/face-engine new aria-face --id aria --name 艾莉亚
+npx github:moonbow0407/face-engine new aria-face --id aria --name 艾莉亚
 cd aria-face
 git init && npm install
 # 模型放到 public/models/aria/，然后：
@@ -18,8 +34,7 @@ npm run dev
 
 本地改引擎时用 `--engine file:../face-engine`（引擎和站点放在同一个父目录，引擎里先 `npm install`）。
 
-用 agent 做的话，让它读 `skills/pinch-face/SKILL.md`（站点模板里的 `AGENTS.md` 会指过去）。
-想在所有项目里都能直接用这个 skill，可以把 `skills/pinch-face/` 复制到 agent 的全局 skill 目录（Claude Code 是 `~/.claude/skills/`）。
+新站默认锁定到当时的引擎版本（`package.json` 里的 `#vX.Y.Z`），想升级就改这个 tag 再 `npm install`。
 
 ## 站点长什么样
 
