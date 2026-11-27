@@ -1,8 +1,19 @@
 {
   "name": "pinch-face",
   "description": "给 MMD（PMX）模型角色做捏脸网页（戳脸、拉脸、捧脸、音游）的工作指导，配套 face-engine 引擎与命令行工具",
-  "author": { "name": "moonbow0407", "url": "https://github.com/moonbow0407" },
+  "author": {
+    "name": "moonbow0407",
+    "url": "https://github.com/moonbow0407"
+  },
   "homepage": "https://github.com/moonbow0407/face-engine",
   "repository": "https://github.com/moonbow0407/face-engine",
-  "keywords": ["mmd", "pmx", "three.js", "face", "pinch", "捏脸"]
+  "license": "MIT",
+  "keywords": [
+    "mmd",
+    "pmx",
+    "three.js",
+    "face",
+    "pinch",
+    "捏脸"
+  ]
 }

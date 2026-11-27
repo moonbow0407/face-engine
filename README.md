@@ -61,3 +61,11 @@ public/                    模型、音乐、图片（有版权，不进 git）
 - 玩法创意与音游界面布局参考 [phoebe-face-lab](https://phoebe-face-lab.vercel.app/)
 - 脸部形变基于 de Goes & James 2017,《Regularized Kelvinlets: Sculpting Brushes based on Fundamental Solutions of Elasticity》
 - 自带谱面的 BGM：《しゅわしゅわハニーレモン350ml》© しゃろう（[DOVA-SYNDROME](https://opentracks.com/bgm/detail/14621) 免费素材），音频需自行下载放到站点的 `public/music/honey-lemon-350ml.mp3`
+
+## 许可证
+
+本项目的代码和文档以 [MIT](LICENSE) 许可证发布。以下不在此列：
+
+- `assets/ammo/`：[ammo.js](https://github.com/kripken/ammo.js)（Bullet Physics 的 JavaScript 移植），zlib 许可证
+- three.js 等 npm 依赖：各自的许可证
+- 用这个引擎做的站点里的模型、贴图、音乐、立绘、音效：版权归原作者，按各自的使用条款使用，不随本项目授权
