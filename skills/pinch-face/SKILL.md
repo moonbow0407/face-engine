@@ -29,7 +29,7 @@ description: 给一个角色（MMD / PMX 模型）做捏脸网页：戳脸、拉
 
 ## 工具箱
 
-都是可选的。在角色站目录里用 `npx face-engine <命令>`（或 `npm run fe -- <命令>`）：
+都是可选的。还没有角色站时，先 `npx github:moonbow0407/face-engine new <目录> --id <id> --name <中文名>` 建一个（引擎源码、`docs/`、本手册随依赖装在站点的 `node_modules/face-engine/` 里）。之后在角色站目录里用 `npx face-engine <命令>`（或 `npm run fe -- <命令>`）：
 
 | 工具 | 做什么 |
 | --- | --- |
