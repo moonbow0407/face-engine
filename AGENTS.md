@@ -36,7 +36,7 @@ assets/ammo/  物理引擎（只在 ?bake 烘焙头发时用）
 1. 把角色站和引擎放在同一个父目录，站点的 `package.json` 里写 `"face-engine": "file:../face-engine"`，`npm install`。引擎自己也要 `npm install` 一次（命令行工具要用 three）。这样站点直接用你改的引擎，热更新也有效。
 2. 改完在每个引用引擎的角色站里 `npm run build`，再开 `npm run dev` 按 `skills/pinch-face/SKILL.md` 的"验收"过一遍。效果不能变差。
 3. 新增的配置项要有默认值（不配置时行为不变），在 `template/` 的对应文件和 `docs/CONFIG.md` 里写上。
-4. 发版：改 `package.json` 的 `version`，打 tag `vX.Y.Z`。站点改成 `"face-engine": "github:<用户>/face-engine#vX.Y.Z"` 就升级了。
+4. 发版：改 `package.json` 的 `version`，提交后打 tag `vX.Y.Z` 并推送 tag（版本号和 tag 要一致：`face-engine new` 按 `version` 锁定新站的引擎版本）。已有的站把依赖改成 `"face-engine": "github:moonbow0407/face-engine#vX.Y.Z"` 再 `npm install` 就升级了。
 
 ## 约定
 

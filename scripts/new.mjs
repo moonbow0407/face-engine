@@ -1,10 +1,12 @@
 // 新建一个角色站：face-engine new <目录> --id <英文 id> --name <中文名> [--engine <依赖写法>]
-//   --engine 默认 github:moonbow0407/face-engine；本地改引擎时用 file:../face-engine
+//   --engine 默认锁定到当前引擎版本：github:moonbow0407/face-engine#v<version>；本地改引擎时用 file:../face-engine
 import { cpSync, existsSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const TEMPLATE = join(dirname(fileURLToPath(import.meta.url)), '../template');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const TEMPLATE = join(ROOT, 'template');
+const { version } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
 
 function walk(dir) {
   return readdirSync(dir).flatMap((n) => {
@@ -16,7 +18,7 @@ function walk(dir) {
 export function run(args) {
   const dir = args._[0];
   const { id, name } = args;
-  const engine = args.engine ?? 'github:moonbow0407/face-engine';
+  const engine = args.engine ?? `github:moonbow0407/face-engine#v${version}`;
   if (!dir || !id || !name) {
     console.log('用法：face-engine new <目录> --id <英文 id，如 aria> --name <中文名> [--engine file:../face-engine]');
     process.exit(1);
