@@ -1,0 +1,38 @@
+/*
+ * 角色选择与默认值。角色表由各站传进来（start({ characters })），通过 ?char=<id> 选择，
+ * 默认是 site.json 的 defaultCharacter，再没有就取第一个。
+ */
+
+/** 引擎默认值：角色配置里没写的项用这些（反应都是"没有"的保守值，文案是通用的） */
+export const DEFAULT_BEHAVIOR = { cup: { shy: [0.5, 1.6], enjoy: [2.0, 3.2] }, dizzy: false, afterglow: false, sulk: false };
+const DEFAULT_TEXT = {
+  loading: '加载中…',
+  textures: '正在加载贴图…',
+  preparing: '马上就好…',
+  failed: '加载失败，请刷新重试',
+};
+
+export function pickCharacter(characters, site = {}, search = location.search) {
+  const id = new URLSearchParams(search).get('char');
+  const c = characters[id] ?? characters[site.defaultCharacter] ?? Object.values(characters)[0];
+  if (!c) throw new Error('没有角色：start({ characters }) 至少要传一个角色');
+  const p = c.personality;
+  const v = c.presentation ?? {};
+  const actionIds = Object.keys(p.actions ?? {});
+  return {
+    ...c,
+    personality: {
+      ...p,
+      actions: p.actions ?? {},
+      defaultAction: actionIds.includes(p.defaultAction) ? p.defaultAction : actionIds.find((a) => a !== 'rhythm') ?? null,
+      behavior: { ...DEFAULT_BEHAVIOR, ...p.behavior },
+      expressions: p.expressions ?? (() => {}),
+      eggs: { chance: 0, list: [], tint: [0.24, 0.5, 0.84], ...p.eggs },
+    },
+    presentation: {
+      ...v,
+      text: { title: v.name ?? c.id, ...DEFAULT_TEXT, ...v.text },
+      images: { ...v.images },
+    },
+  };
+}

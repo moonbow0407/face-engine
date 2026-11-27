@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.wrangler/
+
+# ---- 素材不进版本库（版权归原作者），本地放好再构建 ----
+public/models/
+public/music/
+public/sfx/
+public/*.jpg
+public/*.png
+*.mp3
+model-report.json

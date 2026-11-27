@@ -1,0 +1,24 @@
+{
+  "name": "face-engine",
+  "version": "0.1.0",
+  "description": "MMD（PMX）模型捏脸网页引擎：戳脸、拉脸、捧脸、音游",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./vite": "./vite.js",
+    "./charts/*": "./src/rhythm/charts/*"
+  },
+  "bin": { "face-engine": "scripts/cli.mjs" },
+  "files": ["src", "scripts", "assets", "template", "skills", "docs", "vite.js", "AGENTS.md"],
+  "peerDependencies": {
+    "three": "0.170.0",
+    "vite": ">=6"
+  },
+  "dependencies": {
+    "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "three": "0.170.0",
+    "vite": "^6.4.6"
+  }
+}
