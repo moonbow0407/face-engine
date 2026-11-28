@@ -1,9 +1,11 @@
 /**
  * 音效。
  * - 拉脸：用三段采样（抓紧 / 揉动循环 / 松手回弹），跟着手的动作控制音量和播放速度。
- *   采样文件放在 public/sfx/（不进仓库）；缺文件时拉脸就不出声，其它音效不受影响。
+ *   采样文件放在 public/sfx/（不进仓库）；缺文件时用合成的版本（src/audio/pullSynth.js）。
  * - 其它（戳、捧、脸红、汗滴、鼓腮、眨眼）：Web Audio 现场合成，风格是软、圆、短。
  */
+import { synthPullSample } from './pullSynth.js';
+
 const SAMPLES = { tension: '/sfx/pull-tension.wav', release: '/sfx/pull-release.wav', rub: '/sfx/pull-rub.wav' };
 
 function loadEnabled(key) {
@@ -57,7 +59,8 @@ export class Sfx {
       for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       for (const [k, url] of Object.entries(SAMPLES)) {
         fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
-          .then((a) => ctx.decodeAudioData(a)).then((b) => { this.buf[k] = b; }).catch(() => {});
+          .then((a) => ctx.decodeAudioData(a)).then((b) => { this.buf[k] = b; })
+          .catch(() => { this.buf[k] = synthPullSample(ctx, k); }); // 没有采样就用合成的
       }
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();

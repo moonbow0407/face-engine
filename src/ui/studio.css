@@ -1,0 +1,62 @@
+/* 表情工作台（?studio）与反馈按钮：只在开发服务器上出现 */
+.studio {
+  position: absolute; left: 14px; top: 64px; bottom: 14px; z-index: 9; width: min(330px, calc(100vw - 28px));
+  display: flex; flex-direction: column;
+  background: rgba(255, 255, 255, .92); color: var(--ink); border: 1px solid var(--chip-border); border-radius: 14px;
+  box-shadow: 0 6px 24px rgba(var(--shade), .18); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  font-size: 12px; user-select: text;
+}
+.studio.folded { bottom: auto; }
+.studio header { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--chip-border); }
+.studio header b { font-size: 13px; }
+.studio-progress { flex: 1; opacity: .7; }
+.studio header button { border: 0; background: none; color: inherit; font-size: 16px; cursor: pointer; }
+.studio.folded .studio-body { display: none; }
+.studio-body { overflow: auto; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+.studio-tip, .studio-status, .studio-empty { margin: 0; opacity: .75; line-height: 1.5; }
+.studio-status { min-height: 1.5em; }
+.studio h4 { margin: 0 0 6px; font-size: 13px; display: flex; flex-direction: column; gap: 1px; }
+.studio h4 small { font-weight: 400; opacity: .65; font-size: 11px; }
+.studio-moment { padding-top: 8px; border-top: 1px solid var(--chip-border); display: flex; flex-direction: column; gap: 6px; }
+.studio-options { display: flex; flex-wrap: wrap; gap: 5px; }
+.studio button {
+  padding: 5px 9px; border-radius: 8px; border: 1px solid var(--chip-border); background: #fff; color: var(--ink);
+  font: inherit; cursor: pointer; position: relative;
+}
+.studio button:hover { border-color: var(--accent); }
+.studio .previewing { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.studio-tag { font-style: normal; font-size: 10px; margin-left: 4px; color: var(--accent); font-weight: 700; }
+.studio .previewing .studio-tag { color: inherit; }
+.studio-tag:empty { display: none; }
+.studio-acts { display: flex; gap: 5px; flex-wrap: wrap; }
+.studio-acts[hidden] { display: none; }
+.studio-acts button { background: rgba(var(--shade), .06); }
+.studio textarea {
+  width: 100%; resize: vertical; font: inherit; padding: 5px 7px; border-radius: 8px;
+  border: 1px solid var(--chip-border); background: rgba(255, 255, 255, .7); color: inherit;
+}
+.studio-free { align-self: flex-start; }
+.studio-palette { display: flex; align-items: center; gap: 3px; }
+.studio-palette > i:not(.studio-tag) { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .1); }
+.studio-palette span { margin-left: 4px; }
+
+/* 反馈（开发服务器上右下角的按钮，快捷键 F） */
+.fb-button {
+  position: absolute; right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 9;
+  padding: 7px 12px; border-radius: 999px; border: 1px solid var(--chip-border); background: var(--chip);
+  color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; backdrop-filter: blur(6px);
+}
+.fb-dialog {
+  position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(var(--shade), .25);
+}
+.fb-card {
+  width: min(420px, calc(100vw - 32px)); background: #fff; color: var(--ink); border-radius: 14px; padding: 14px;
+  display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 40px rgba(var(--shade), .3); font-size: 13px;
+}
+.fb-card img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; background: rgba(var(--shade), .06); }
+.fb-shots { display: flex; gap: 6px; }
+.fb-shots figure { margin: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: 11px; opacity: .85; }
+.fb-card textarea { font: inherit; padding: 7px; border-radius: 8px; border: 1px solid var(--chip-border); resize: vertical; }
+.fb-card .fb-row { display: flex; gap: 8px; justify-content: flex-end; }
+.fb-card button { padding: 6px 14px; border-radius: 8px; border: 1px solid var(--chip-border); background: #fff; color: var(--ink); font: inherit; cursor: pointer; }
+.fb-card button[data-act=send] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }

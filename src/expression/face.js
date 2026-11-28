@@ -14,18 +14,19 @@ const { damp } = THREE.MathUtils;
  */
 export function prepareSymbols(mesh, symbolMaterial, eggs = {}) {
   const ok = !!symbolMaterial && mesh.material.some((m) => m.name === symbolMaterial);
-  const prep = (e) => {
+  // kind：pull 拉脸彩蛋 / dizzy 揉晕 / angry 连戳生气（候选表情表据此区分）
+  const prep = (e, kind) => {
     if (!e) return null;
-    if (!e.symbol) return { ...e };
-    return ok ? { ...e, from: symbolCenter(mesh, symbolMaterial, e.spot) } : null;
+    if (!e.symbol) return { ...e, kind };
+    return ok ? { ...e, kind, from: symbolCenter(mesh, symbolMaterial, e.spot) } : null;
   };
-  const list = (eggs.list ?? []).map(prep).filter(Boolean);
+  const list = (eggs.list ?? []).map((e) => prep(e, 'pull')).filter(Boolean);
   return {
     chance: list.length ? eggs.chance ?? 0 : 0,
     tint: eggs.tint ?? [0.24, 0.5, 0.84],
     list,
-    dizzy: prep(eggs.dizzy),
-    angry: prep(eggs.angry),
+    dizzy: prep(eggs.dizzy, 'dizzy'),
+    angry: prep(eggs.angry, 'angry'),
   };
 }
 

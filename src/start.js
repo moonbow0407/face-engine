@@ -45,6 +45,8 @@ export async function start({ site = {}, characters }) {
   const BAKE = new URLSearchParams(location.search).has('bake');
   // ?allmorphs：保留模型的全部表情（默认只留 model.morphs 用到的），配合 __face.debug.raw = '表情名' 逐个看
   const ALL_MORPHS = new URLSearchParams(location.search).has('allmorphs');
+  // ?studio：表情工作台（挑候选表情、配色，只在开发服务器上）
+  const STUDIO = new URLSearchParams(location.search).has('studio');
   const app = document.querySelector('#app');
 
   setupSiteLinks();
@@ -153,12 +155,22 @@ export async function start({ site = {}, characters }) {
   stage.render();
   await loading.finish();
 
+  // 开发服务器上才有：反馈按钮（右下角 / F 键）、表情工作台（?studio）、自动谱面（?chart）。正式构建里这段整个去掉
+  let feedback = null;
+  if (import.meta.env.DEV && !BAKE) {
+    import('./ui/feedback.js').then((m) => { feedback = m.setupFeedback(ctx); });
+    if (STUDIO) import('./ui/studio.js').then((m) => m.openStudio(ctx, window.__face));
+    // ?chart=/music/xxx.mp3：自动谱面，写进角色目录的 chart.js
+    if (new URLSearchParams(location.search).has('chart')) import('./ui/chartTool.js').then((m) => m.openChartTool(ctx));
+  }
+
   const clock = new THREE.Clock();
   function frame() {
     const dt = Math.min(clock.getDelta(), 0.1);
     step(dt);
     input.updateHoverCursor();
     stage.render();
+    feedback?.afterRender();
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

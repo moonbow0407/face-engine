@@ -45,7 +45,7 @@ behavior: {
   sulk: true,                                  // 拉久了松手会生闷气
   angry: { combo: 5 },                         // 连戳几下生气（表情、符号在 eggs.angry）
 },
-expressions,                                   // 表情表，见下
+expressions: fromReactions(reactions, picks), // 表情：候选 + 用户挑的（见下）；也可以换成手写的表情表函数
 eggs: {                                        // 彩蛋：拉脸时偶尔冒出漫画符号 + 表情
   chance: 0.3,
   list: [{ symbol: 'UV 表情名', spot: '位置表情名', at: [x, y, z], scale: 0.5, tint: [r, g, b], morphs: { 语义名: 值 } }],
@@ -56,7 +56,39 @@ eggs: {                                        // 彩蛋：拉脸时偶尔冒出
 
 上面的 `limit` / `push` 是调好的默认手感，拉到上限前发会不会露底因模型而异，验收时看。
 
-### 表情表 `expressions.js`
+### 候选表情 `reactions.js` + `picks.json`（模板默认）
+
+不写表情表也能做：每个"时刻"准备 2~4 个候选表情，用户在开发服务器上打开 `?studio` 挑，挑的结果工作台自动写进 `picks.json`（不要手改）。
+
+```js
+// reactions.js
+export default {
+  poke: { a: { label: '弯眼笑', morphs: { eyeSmile: 1, mouthCornerUpL: 0.4, mouthCornerUpR: 0.4 } }, b: { … } },
+  pull: { … }, cup: { … }, shy: { … }, enjoy: { … }, dizzy: { … }, angry: { … }, sulk: { … }, rhythm: { … },
+};
+// picks.json
+{ "poke": { "main": "a", "variant": "c", "note": "希望再害羞一点" }, "palette": "b" }
+```
+
+| 时刻 | 什么时候出现（按哪个信号淡入淡出） |
+| --- | --- |
+| `poke` 戳脸 | 戳的瞬间，之后余韵慢慢淡出（`pokeFace`、`pokeAfter`）；连戳生气时让出 |
+| `pull` 拉脸 | 单手、双手拉住（`h`）；音游长按、拉脸彩蛋出现时让出 |
+| `cup` 刚捧住 | 捧住的头一秒（`es.surprise`） |
+| `shy` 捧一会儿 | `shy` |
+| `enjoy` 捧久了 | `enjoy`，松手后的余韵 `afterglow` 也用它 |
+| `dizzy` 揉晕了 | `dizzy`（要 `behavior.dizzy`） |
+| `angry` 连戳生气 | `mad`（要 `behavior.angry`） |
+| `sulk` 生闷气 | `sulk`（要 `behavior.sulk`） |
+| `rhythm` 音游长按 | `rh` |
+
+- `main` 是招牌（每次都是它），`variant` 是变体（每次动作 30% 的机会，音游里不出），没挑的时刻用第一个候选。
+- 物理反应（被拉一侧嘴角扯开、被托住时嘴被挤）引擎自动加，候选里只写"她的反应"。眼部表情（`eye…`、`wink…`）自动乘睁眼程度，和眨眼不打架。
+- 候选之间要**明显不同**（不同情绪，而不是同一个表情强度差一点），用户才挑得出来。`label` 写一眼能懂的话（"弯眼笑""吓一跳"），不写模型里的表情名。
+- 揉晕、生气的漫画符号还是放在 `eggs.dizzy` / `eggs.angry`，那里只放符号，表情写在候选里。
+- 想加更细的反应：`fromReactions(reactions, picks, { extra: (p, add) => { … } })`，`extra` 的写法同下面的表情表。
+
+### 手写表情表（进阶）
 
 ```js
 export default function expressions(p, add) { add('语义名', 强度); … }
@@ -96,3 +128,21 @@ export default function expressions(p, add) { add('语义名', 强度); … }
 - `images`：`loading` 加载图、`finale` 音游结算图、`finaleAlt`（图片放 `public/`）
 - `theme.css`：界面配色，每个键对应引擎 `src/ui/style.css` 里的一个 CSS 变量（驼峰 → `--kebab-case`），`[r, g, b]` 是带透明度用的底色；`theme.outline`：模型描边颜色（0..1）
 - 配色一般取 3 个：主色（发色）、辅色（瞳色或服装）、点缀色（饰品），背景用主色的很淡的版本
+- `palettes`：候选配色 `{ key: { label, colors: [主, 辅, 点缀] } }`，用户在 `?studio` 里挑（存进 `picks.json` 的 `palette`）。颜色用 `face-engine palette <模型.pmx>` 从贴图里取；挑好后 `face-engine palette --colors '…' --write <id>` 生成 `theme.js`
+
+## 音游曲目
+
+`actions.rhythm.song` 是一个谱面对象（结构见引擎 `src/rhythm/charts/honeyLemon.js`）。
+
+- 默认曲目：`face-engine/charts/honeyLemon.js`，音频要自己下载（OpenTracks 免费素材，见引擎 README），放到 `public/music/honey-lemon-350ml.mp3`
+- 换歌：音频放进 `public/music/`，开发服务器上打开 `?chart=/music/歌.mp3&title=歌名&credit=署名`（可加 `&level=normal`），自动估 BPM、排谱面，写进角色目录的 `chart.js`；面板上"听一下对不对拍"检查节拍器和歌是否对齐。然后 `import song from './chart.js'`
+- 拉脸音效：`public/sfx/pull-tension|rub|release.wav`，没有就用引擎合成的
+
+## 开发服务器上的工具
+
+| 地址 | 做什么 |
+| --- | --- |
+| `?studio` | 表情工作台：挑候选表情、候选配色，写意见 |
+| `?chart=/music/…` | 自动谱面 |
+| `?bake` | 烘焙头发静止姿势 |
+| 右下角"反馈"（或按 F） | 写一句哪里不对，连同截图和当时的状态存进站点的 `feedback/`（`<时间>.json` + 截图）。`?nofeedback` 隐藏按钮 |

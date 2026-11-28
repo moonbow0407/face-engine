@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // face-engine 命令行：在角色站目录里用 npx face-engine <命令>（或 npm run fe -- <命令>）
 const COMMANDS = {
+  doctor: ['./doctor.mjs', '体检：环境（Node、npm、网络）和角色站进度（模型、烘焙、表情挑选、音乐、配色）'],
   inspect: ['./inspect.mjs', '模型概况：材质、表情、骨骼的名字'],
   measure: ['./measure.mjs', '量脸部标志点，给 model.face 一个起点'],
+  palette: ['./palette.mjs', '从图片或模型贴图取色；用 3 个颜色生成 theme.js'],
   new: ['./new.mjs', '从模板新建一个角色站'],
   deploy: ['./deploy.mjs', '构建并上传到 Cloudflare Pages'],
 };

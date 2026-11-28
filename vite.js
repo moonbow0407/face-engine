@@ -1,12 +1,13 @@
 /*
  * face-engine 的 Vite 插件：各站 vite.config.js 里写 plugins: [faceEngine()] 即可。
  *   - 把页面骨架（src/ui/shell.html）注入 index.html 的 <div id="app"></div>
- *   - 开发时：/ammo/* 提供物理引擎（只有 ?bake 烘焙头发时用），?bake 的结果写回 src/characters/<id>/hairRest.json
+ *   - 开发时：/ammo/* 提供物理引擎（只有 ?bake 烘焙头发时用），?bake 的结果写回 src/characters/<id>/hairRest.json；
+ *     工作台（?studio）的挑选写回 picks.json，反馈按钮写进 feedback/，自动谱面（?chart）写回 chart.js
  *   - 构建后：模型无损压缩（scripts/optimize-models.mjs）
  *   - three 只保留一份（引擎和站点各装一份时也不会重复打包）
  */
-import { createReadStream, existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, normalize, resolve } from 'node:path';
+import { createReadStream, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { optimizeModels } from './scripts/optimize-models.mjs';
 
@@ -50,27 +51,73 @@ function devServer() {
         res.setHeader('Content-Type', f.endsWith('.wasm') ? 'application/wasm' : 'text/javascript');
         createReadStream(f).pipe(res);
       });
-      // ?bake 烘焙完，页面把结果 POST 过来，直接写进角色目录
-      server.middlewares.use('/__port/hair-rest', (req, res) => {
+      const charDir = (req) => {
         const id = new URL(req.url, 'http://x').searchParams.get('char') ?? '';
         const dir = join(server.config.root, 'src/characters', id);
-        if (req.method !== 'POST' || !/^[a-z][a-z0-9-]*$/.test(id) || !existsSync(dir)) {
-          res.statusCode = 400;
-          return res.end('bad request');
+        return /^[a-z][a-z0-9-]*$/.test(id) && existsSync(dir) ? dir : null;
+      };
+      // ?bake 烘焙完，页面把结果 POST 过来，直接写进角色目录（写文件会让页面整页刷新）
+      post(server, '/__port/hair-rest', (req, body) => {
+        const dir = charDir(req);
+        if (!dir) throw new Error('没有这个角色');
+        const bones = JSON.parse(body);
+        writeFileSync(join(dir, 'hairRest.json'), `${JSON.stringify(bones)}\n`);
+        return `saved ${Object.keys(bones).length}`;
+      });
+      // 工作台的挑选：写 picks.json，但不让页面刷新（页面上已经是新的了）
+      post(server, '/__face/picks', (req, body) => {
+        const dir = charDir(req);
+        if (!dir) throw new Error('没有这个角色');
+        const file = join(dir, 'picks.json');
+        quiet.set(normalize(file), Date.now());
+        writeFileSync(file, `${JSON.stringify(JSON.parse(body), null, 2)}\n`);
+        return 'ok';
+      });
+      // 反馈：feedback/<时间>.json + 截图
+      post(server, '/__face/feedback', (req, body) => {
+        const fb = JSON.parse(body);
+        const dir = join(server.config.root, 'feedback');
+        mkdirSync(dir, { recursive: true });
+        const name = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+        for (const [k, data] of Object.entries(fb.shots ?? {})) {
+          if (!data) { delete fb.shots[k]; continue; }
+          writeFileSync(join(dir, `${name}-${k}.jpg`), Buffer.from(data.split(',')[1], 'base64'));
+          fb.shots[k] = `${name}-${k}.jpg`;
         }
-        let body = '';
-        req.on('data', (c) => { body += c; });
-        req.on('end', () => {
-          try {
-            const bones = JSON.parse(body);
-            writeFileSync(join(dir, 'hairRest.json'), `${JSON.stringify(bones)}\n`);
-            res.end(`saved ${Object.keys(bones).length}`);
-          } catch (e) {
-            res.statusCode = 400;
-            res.end(String(e));
-          }
-        });
+        writeFileSync(join(dir, `${name}.json`), `${JSON.stringify(fb, null, 2)}\n`);
+        return `feedback/${name}.json`;
+      });
+      // 自动谱面（?chart=/music/xxx.mp3）：写 src/characters/<id>/chart.js
+      post(server, '/__face/chart', (req, body) => {
+        const dir = charDir(req);
+        if (!dir) throw new Error('没有这个角色');
+        writeFileSync(join(dir, 'chart.js'), body);
+        return `src/characters/${basename(dir)}/chart.js`;
       });
     },
+    // picks.json 是工作台自己写的：不触发热更新（下次刷新时自然读到新内容）
+    handleHotUpdate({ file }) {
+      const t = quiet.get(normalize(file));
+      if (t && Date.now() - t < 2000) return [];
+    },
   };
+}
+
+const quiet = new Map();
+
+/** 开发服务器上的一个 POST 接口：handler(req, body) 返回响应文字，抛错就是 400 */
+function post(server, path, handler) {
+  server.middlewares.use(path, (req, res) => {
+    if (req.method !== 'POST') { res.statusCode = 405; return res.end('POST only'); }
+    const chunks = [];
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => {
+      try {
+        res.end(handler(req, Buffer.concat(chunks).toString('utf8')));
+      } catch (e) {
+        res.statusCode = 400;
+        res.end(e.message ?? String(e));
+      }
+    });
+  });
 }

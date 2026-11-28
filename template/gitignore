@@ -10,3 +10,6 @@ public/*.jpg
 public/*.png
 *.mp3
 model-report.json
+
+# 开发时的反馈截图（右下角"反馈"按钮）
+feedback/
