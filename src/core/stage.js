@@ -9,9 +9,9 @@ export const ZOOM_MAX = 1;
  * 渲染器、场景、灯光、描边、镜头取景与缩放。
  * zoom: 0 = 半身全景，1 = 脸部特写；取景高度来自角色配置 camera。
  */
-export function createStage(stageEl, cam, outlineColor = [0.22, 0.12, 0.14]) {
+export function createStage(stageEl, cam, outlineColor = [0.22, 0.12, 0.14], { antialias = true } = {}) {
   const maxDpr = () => (window.innerWidth < 768 ? 1.5 : 2);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ antialias, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxDpr()));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   stageEl.appendChild(renderer.domElement);

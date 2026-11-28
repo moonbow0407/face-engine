@@ -39,6 +39,10 @@ import './ui/style.css';
  * @param {object} opts.characters  { id: 角色配置 }，角色配置 = { id, model, personality, presentation }
  */
 export async function start({ site = {}, characters }) {
+  const params = new URLSearchParams(location.search);
+  // 开发服务器上的对比页：?compare 比较原模型和网页专用模型的画面；?compare-frame 是它里面的单个画面（固定随机数和时钟）
+  if (import.meta.env.DEV && params.has('compare')) return (await import('./ui/compare.js')).runCompare({ characters });
+  const frozen = import.meta.env.DEV && params.has('compare-frame') ? (await import('./ui/compareFrame.js')).freeze() : null;
   useSite(site);
   const cfg = pickCharacter(characters, site);
   const { model: modelCfg, personality, presentation } = cfg;
@@ -50,13 +54,14 @@ export async function start({ site = {}, characters }) {
   const app = document.querySelector('#app');
 
   setupSiteLinks();
-  setupPortals(app);
+  setupPortals(app, cfg.id);
   setupAnalytics();
   applyCharacterText(presentation);
   applyTheme(presentation.theme);
   configureRig(modelCfg);
   const loading = createLoadingScreen(app);
-  const stage = createStage(document.querySelector('#stage'), modelCfg.camera, presentation.outline);
+  // 对比页的画面关掉抗锯齿：多重采样的结果每次可能差几级颜色，会盖住真正的差别
+  const stage = createStage(document.querySelector('#stage'), modelCfg.camera, presentation.outline, { antialias: !frozen });
 
   // ---------- 加载 ----------
   let mesh, uvMorphData;
@@ -64,7 +69,7 @@ export async function start({ site = {}, characters }) {
     let texturesReady;
     [{ mesh, uvMorphData, texturesReady }] = await Promise.all([
       loadModel({
-        url: modelCfg.file, sizeHint: modelCfg.bytes, texDir: modelCfg.texDir, progress: loading.progress,
+        id: cfg.id, url: modelCfg.file, sizeHint: modelCfg.bytes, texDir: modelCfg.texDir, progress: loading.progress,
         keepMorphs: ALL_MORPHS ? null : usedMorphNames(modelCfg),
       }),
       BAKE ? loadAmmo() : null,
@@ -98,7 +103,9 @@ export async function start({ site = {}, characters }) {
       .finally(() => { window.__bakeDone = true; });
   }
 
+  frozen?.reseed(); // 对比页：从这里开始的随机数和时钟在每个画面里都一样
   const sfx = new Sfx(cfg.id);
+  if (frozen) sfx.enabled = false; // 对比页不出声、不震动，也不让异步音频解码/合成消耗随机数
   const s = createInteractionState(personality);
   const pokes = new PokeField();
   const symbols = prepareSymbols(mesh, modelCfg.materials.symbol, personality.eggs);
@@ -136,6 +143,7 @@ export async function start({ site = {}, characters }) {
 
   // ---------- 主循环 ----------
   function step(dt) {
+    frozen?.advance(dt);
     const now = performance.now();
     stage.update(dt);
     pokes.update(dt);
@@ -157,7 +165,7 @@ export async function start({ site = {}, characters }) {
 
   // 开发服务器上才有：反馈按钮（右下角 / F 键）、表情工作台（?studio）、自动谱面（?chart）。正式构建里这段整个去掉
   let feedback = null;
-  if (import.meta.env.DEV && !BAKE) {
+  if (import.meta.env.DEV && !BAKE && !frozen) {
     import('./ui/feedback.js').then((m) => { feedback = m.setupFeedback(ctx); });
     if (STUDIO) import('./ui/studio.js').then((m) => m.openStudio(ctx, window.__face));
     // ?chart=/music/xxx.mp3：自动谱面，写进角色目录的 chart.js
@@ -173,7 +181,7 @@ export async function start({ site = {}, characters }) {
     feedback?.afterRender();
     requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  if (!frozen) requestAnimationFrame(frame); // 对比页的画面由对比页逐帧推进
 
   // 调试用（控制台 window.__face）
   window.__face = {

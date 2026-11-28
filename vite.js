@@ -2,14 +2,16 @@
  * face-engine 的 Vite 插件：各站 vite.config.js 里写 plugins: [faceEngine()] 即可。
  *   - 把页面骨架（src/ui/shell.html）注入 index.html 的 <div id="app"></div>
  *   - 开发时：/ammo/* 提供物理引擎（只有 ?bake 烘焙头发时用），?bake 的结果写回 src/characters/<id>/hairRest.json；
+ *     ?webmodel / ?compare 用的网页专用模型现场生成（scripts/devWebModels.mjs）；
  *     工作台（?studio）的挑选写回 picks.json，反馈按钮写进 feedback/，自动谱面（?chart）写回 chart.js
- *   - 构建后：模型无损压缩（scripts/optimize-models.mjs）
+ *   - 构建后：PMX 换成网页专用模型（精简 + 贴图有损压缩），原始素材不上传（scripts/optimize-models.mjs）
  *   - three 只保留一份（引擎和站点各装一份时也不会重复打包）
  */
 import { createReadStream, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { optimizeModels } from './scripts/optimize-models.mjs';
+import { webModelMiddleware } from './scripts/devWebModels.mjs';
 
 const ENGINE = dirname(fileURLToPath(import.meta.url));
 const SHELL = readFileSync(join(ENGINE, 'src/ui/shell.html'), 'utf8').replace(/^<!--[\s\S]*?-->\s*/, '');
@@ -51,6 +53,8 @@ function devServer() {
         res.setHeader('Content-Type', f.endsWith('.wasm') ? 'application/wasm' : 'text/javascript');
         createReadStream(f).pipe(res);
       });
+      // 网页专用模型（地址加 ?webmodel，对比页 ?compare 用），和构建同一套代码
+      server.middlewares.use('/__face/web', webModelMiddleware(server));
       const charDir = (req) => {
         const id = new URL(req.url, 'http://x').searchParams.get('char') ?? '';
         const dir = join(server.config.root, 'src/characters', id);

@@ -1,4 +1,27 @@
 /**
+ * 网页专用模型（.fem，见 webModelFormat.js）在哪：正式构建读根目录的 face-models.json（scripts/optimize-models.mjs 生成）；
+ * 开发时加 ?webmodel 由开发服务器现场生成（?webmodel=orig：模型精简、贴图用原图，对比页用来验证精简是否无损）。
+ * 没有就返回 null，照旧加载 PMX。
+ */
+export async function findWebModel(id) {
+  const q = new URLSearchParams(location.search);
+  const url = import.meta.env.PROD ? '/face-models.json'
+    : q.has('webmodel') ? `/__face/web/manifest.json?tex=${q.get('webmodel') === 'orig' ? 'orig' : 'web'}` : null;
+  if (!url) return null;
+  try {
+    const res = await fetch(url, { cache: 'no-cache' });
+    return res.ok ? (await res.json())[id] ?? null : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 下载网页模型的字节（gzip 的话解压） */
+export function fetchWebModel(entry, onProgress) {
+  return download(entry.model, entry.bytes, onProgress, true);
+}
+
+/**
  * 下载 PMX 原始字节。
  * 线上构建有 gzip 版（scripts/optimize-models.mjs 生成，体积约一半），浏览器支持 DecompressionStream 就用它；
  * 开发环境、老浏览器、或 gzip 版取不到时，回退到原始 .pmx。解压后的字节与原文件完全一致。

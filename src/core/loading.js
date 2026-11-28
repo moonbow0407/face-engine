@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { MMDLoader } from 'three/examples/jsm/loaders/MMDLoader.js';
-import { fetchPmx, fetchWebpList } from './modelFetch.js';
+import { fetchPmx, fetchWebpList, fetchWebModel, findWebModel } from './modelFetch.js';
+import { decodeWebModel } from './webModelFormat.js';
 
 /**
  * 加载界面 + 模型加载。
@@ -63,8 +64,15 @@ export function loadAmmo() {
  * texDir：贴图目录在磁盘上的真实名字（大小写敏感，探测脚本写进 model.js）。
  * 返回 mesh 和 UV 表情数据（漫画符号用，MMDLoader 本身不支持）。
  */
-export async function loadModel({ url, sizeHint, keepMorphs, progress, texDir = 'tex' }) {
+export async function loadModel({ id, url, sizeHint, keepMorphs, progress, texDir = 'tex' }) {
   const manager = new THREE.LoadingManager();
+  // 正式构建：网页专用模型（精简过的模型 + 改名后的贴图，见 webModelFormat.js）
+  const web = keepMorphs ? await findWebModel(id) : null; // ?allmorphs 要原模型的全部表情
+  if (web) {
+    const buffer = await fetchWebModel(web, (p) => { progress.pmx = p; });
+    progress.pmx = 1;
+    return buildMesh(manager, decodeWebModel(buffer), web.dir, keepMorphs, progress);
+  }
   // 模型里贴图路径大小写、斜杠混用（TEX/Tex/tex、反斜杠）；服务器区分大小写，统一成磁盘上的真实目录名
   const lower = `/${texDir.toLowerCase()}/`;
   // 线上构建给大部分 PNG 贴图配了等价的无损 WebP，清单里有的就换成 WebP（scripts/optimize-models.mjs）
@@ -82,14 +90,21 @@ export async function loadModel({ url, sizeHint, keepMorphs, progress, texDir = 
   // 贴图 404 时开发服务器会返回 index.html（模型只剩描边、控制台却没有报错），这里明确报出来
   manager.onError = (u) => console.error(`[贴图] 加载失败：${u}（核对 public/ 下的文件名和大小写）`);
   manager.onProgress = (u, loaded, total) => { if (!u.endsWith('.pmx')) progress.tex = loaded / total; };
-  const texturesReady = new Promise((resolve) => { manager.onLoad = resolve; });
 
-  const loader = new MMDLoader(manager);
   // MMDLoader 没有"从字节解析"的公开接口；three 版本锁死在 package.json，这里用它内部的解析器
-  const data = loader._getParser().parsePmx(buffer, true);
+  const data = new MMDLoader(manager)._getParser().parsePmx(buffer, true);
+  return buildMesh(manager, data, THREE.LoaderUtils.extractUrlBase(url), keepMorphs, progress);
+}
+
+/** 解析好的模型数据 → 网格（PMX 和网页模型走同一个构建器，所以画面一样） */
+function buildMesh(manager, data, resourcePath, keepMorphs, progress) {
+  manager.onError ??= (u) => console.error(`[贴图] 加载失败：${u}`);
+  manager.onProgress ??= (u, loaded, total) => { progress.tex = loaded / total; };
+  const texturesReady = new Promise((resolve) => { manager.onLoad = resolve; });
+  const loader = new MMDLoader(manager);
   const uvMorphData = data.morphs.filter((m) => m.type === 3);
   data.morphs = data.morphs.filter((m) => m.type === 1 && (!keepMorphs || keepMorphs.has(m.name)));
   data.metadata.morphCount = data.morphs.length;
-  const mesh = loader.meshBuilder.setCrossOrigin(loader.crossOrigin).build(data, THREE.LoaderUtils.extractUrlBase(url));
+  const mesh = loader.meshBuilder.setCrossOrigin(loader.crossOrigin).build(data, resourcePath);
   return { mesh, uvMorphData, texturesReady };
 }

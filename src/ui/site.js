@@ -38,34 +38,47 @@ export function setupSiteLinks(bar = document.querySelector('.toolbar.left')) {
   }
 }
 
-/** 左下角角色传送门（姐妹站与原站入口） */
-export function setupPortals(root = document.querySelector('#app')) {
+/**
+ * 左下角角色传送门。每一项二选一：
+ *   char: '<id>'  同一个站里的另一个角色，在本页切换（网址 /<id>），当前角色自动高亮
+ *   href: '…'     别的网站（新标签页打开）；current: true 表示就是本站
+ */
+export function setupPortals(root = document.querySelector('#app'), currentId = null) {
   const list = site.portals ?? [];
   if (!list.length || !root) return;
   const nav = document.createElement('nav');
   nav.className = 'portal-dock';
   nav.setAttribute('aria-label', '其他捏脸站');
   for (const p of list) {
-    const el = document.createElement(p.current || !p.href ? 'span' : 'a');
+    const current = p.current || (p.char && p.char === currentId);
+    const href = p.char ? charHref(p.char) : p.href;
+    const el = document.createElement(current || !href ? 'span' : 'a');
     el.className = 'portal-item';
     if (p.color) el.style.setProperty('--portal-color', p.color);
-    if (p.current) {
+    if (current) {
       el.setAttribute('aria-current', 'page');
-    } else if (p.href) {
-      el.href = p.href;
-      el.target = '_blank';
-      el.rel = 'noopener';
+    } else if (href) {
+      el.href = href;
+      if (!p.char) { el.target = '_blank'; el.rel = 'noopener'; } // 站内切换角色不开新标签页
     }
     el.title = p.title ?? p.label;
     const badge = p.icon && LINK_ICONS[p.icon]
       ? `<span class="portal-icon">${LINK_ICONS[p.icon]}</span>`
       : '<span class="portal-dot" aria-hidden="true"></span>';
     const tag = p.tag ? `<span class="portal-tag">${p.tag}</span>` : '';
-    const arrow = !p.current && p.href ? ARROW_ICON : '';
+    const arrow = !current && href && !p.char ? ARROW_ICON : '';
     el.innerHTML = `${badge}<span>${p.label}</span>${tag}${arrow}`;
     nav.append(el);
   }
   root.append(nav);
+}
+
+/** 站内另一个角色的地址：/<id>，保留其它查询参数（如 ?studio），去掉 ?char */
+function charHref(id) {
+  const q = new URLSearchParams(location.search);
+  q.delete('char');
+  const qs = q.toString();
+  return `/${encodeURIComponent(id)}${qs ? `?${qs}` : ''}`;
 }
 
 /** Cloudflare Web Analytics：只在正式构建、且配置了 token 时加载 */

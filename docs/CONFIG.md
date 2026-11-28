@@ -130,6 +130,17 @@ export default function expressions(p, add) { add('语义名', 强度); … }
 - 配色一般取 3 个：主色（发色）、辅色（瞳色或服装）、点缀色（饰品），背景用主色的很淡的版本
 - `palettes`：候选配色 `{ key: { label, colors: [主, 辅, 点缀] } }`，用户在 `?studio` 里挑（存进 `picks.json` 的 `palette`）。颜色用 `face-engine palette <模型.pmx>` 从贴图里取；挑好后 `face-engine palette --colors '…' --write <id>` 生成 `theme.js`
 
+## 站点 `site.json`
+
+- `defaultCharacter`：默认角色 id
+- `links`：左上角的链接按钮 `{ label, title, href, icon }`，`icon` 可选 `github` / `bilibili` / `origin` / `link`
+- `portals`：左下角角色传送门，每项 `{ label, title, color, icon, tag }` 再加下面二选一：
+  - `char: '<id>'`：同一个站里的另一个角色，在本页切换，网址是 `/<id>`；当前角色自动高亮。一个站放多个角色时用（`src/main.js` 里 `start({ characters: { a, b, c } })`）
+  - `href`：别的网站，新标签页打开；`current: true` 表示就是本站
+- `cloudflare`：`pagesProject` 部署的项目名，`analyticsToken` Web Analytics 的 token（留空不加统计）
+
+选角色的顺序：`?char=<id>` → 网址路径第一段 `/<id>` → `defaultCharacter` → 第一个。Cloudflare Pages 没有 `404.html` 时会把 `/<id>` 交给 `index.html`，不用额外配置。
+
 ## 音游曲目
 
 `actions.rhythm.song` 是一个谱面对象（结构见引擎 `src/rhythm/charts/honeyLemon.js`）。

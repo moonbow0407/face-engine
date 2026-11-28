@@ -36,5 +36,6 @@
 ## 部署
 
 - Cloudflare Pages 免费版：单文件 ≤ 25MiB、单次 ≤ 20000 个文件（`face-engine deploy` 会检查）。
-- Cloudflare 不压缩 `application/octet-stream`，所以构建时 PMX 另存 `.pmx.gz`、浏览器端解压；PNG 贴图逐像素校验后转无损 WebP。
+- Cloudflare 不压缩 `application/octet-stream`，所以网页模型构建时就 gzip、浏览器端解压。
+- 对比画面要关抗锯齿、固定随机数和时钟（含事件的 timeStamp），动过之后再多渲染一帧才截图，否则同一个模型两次渲染也会差几十个像素。
 - `site.json` 的统计 token 要换成自己的，或留空。
