@@ -46,10 +46,27 @@ export function setupSiteLinks(bar = document.querySelector('.toolbar.left')) {
 export function setupPortals(root = document.querySelector('#app'), currentId = null) {
   const list = site.portals ?? [];
   if (!list.length || !root) return;
+  // portalExtras: 'toolbar' = 带 icon / tag 的项（致谢、原站链接）不放进传送门，挪到左上角做图标按钮；默认 'dock' 照旧
+  const isExtra = (p) => site.portalExtras === 'toolbar' && !!(p.icon || p.tag) && !p.char && !p.current;
+  const bar = document.querySelector('.toolbar.left');
+  for (const p of list.filter(isExtra)) {
+    if (!bar || !p.href) continue;
+    const a = document.createElement('a');
+    a.className = 'tool-link';
+    a.href = p.href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.title = p.title ?? `${p.tag ?? ''}${p.label}`;
+    a.setAttribute('aria-label', a.title);
+    a.innerHTML = LINK_ICONS[p.icon] ?? LINK_ICONS.link;
+    bar.append(a);
+  }
+  const items = list.filter((p) => !isExtra(p));
+  if (!items.length) return;
   const nav = document.createElement('nav');
   nav.className = 'portal-dock';
   nav.setAttribute('aria-label', '其他捏脸站');
-  for (const p of list) {
+  for (const p of items) {
     const current = p.current || (p.char && p.char === currentId);
     const href = p.char ? charHref(p.char) : p.href;
     const el = document.createElement(current || !href ? 'span' : 'a');

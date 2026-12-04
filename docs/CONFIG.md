@@ -137,6 +137,7 @@ export default function expressions(p, add) { add('语义名', 强度); … }
 - `portals`：左下角角色传送门，每项 `{ label, title, color, icon, tag }` 再加下面二选一：
   - `char: '<id>'`：同一个站里的另一个角色，在本页切换，网址是 `/<id>`；当前角色自动高亮。一个站放多个角色时用（`src/main.js` 里 `start({ characters: { a, b, c } })`）
   - `href`：别的网站，新标签页打开；`current: true` 表示就是本站
+- `portalExtras`：带 `icon` / `tag` 的项（致谢、原站链接）放哪。`'dock'`（默认）和角色一起放在左下角；`'toolbar'` 挪到左上角，和 `links` 的图标放在一起，左下角只留角色，角色多时不会太长
 - `cloudflare`：`pagesProject` 部署的项目名，`analyticsToken` Web Analytics 的 token（留空不加统计）
 
 选角色的顺序：`?char=<id>` → 网址路径第一段 `/<id>` → `defaultCharacter` → 第一个。Cloudflare Pages 没有 `404.html` 时会把 `/<id>` 交给 `index.html`，不用额外配置。

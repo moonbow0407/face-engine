@@ -1,5 +1,5 @@
 {
-  "$comment": "站点配置。links 是左上角的链接按钮，icon 可选 github / bilibili / origin / link；portals 是左下角角色传送门（char 切换本站的另一个角色，href 链接别的网站）；cloudflare.analyticsToken 留空就不加统计。",
+  "$comment": "站点配置。links 是左上角的链接按钮，icon 可选 github / bilibili / origin / link；portals 是左下角角色传送门（char 切换本站的另一个角色，href 链接别的网站）；portalExtras 设为 toolbar 时，致谢等带 icon / tag 的项挪到左上角；cloudflare.analyticsToken 留空就不加统计。",
   "defaultCharacter": "__ID__",
   "links": [],
   "portals": [],
