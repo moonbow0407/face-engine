@@ -4,9 +4,7 @@ MMD（PMX）模型的捏脸网页引擎：戳脸、单手 / 双手拉脸、捧�
 
 每个角色一个站点仓库，只放角色配置和素材；引擎作为依赖引用，改进一次所有角色都能用上，各站自己决定什么时候升级。
 
-## 不会写代码？用 pinch-face skill
-
-[pinch-face](https://github.com/moonbow0407/pinch-face) 是配套的 skill：装进 Claude Code、Antigravity、Codex 等 AI 编程助手，说一句"给 XX 做一个捏脸"，它会带你一步步做完（配环境 → 放模型 → 挑表情 → 反馈调整 → 音游 → 配色 → 发布），每一步都等你确认。引擎对你来说是内部实现，不用了解。
+由于作者对自己的搭建的工作流和skill不满意，所以在项目中删除了这一块。
 
 ## 自己动手做一个角色
 
@@ -34,7 +32,7 @@ vite.config.js             plugins: [faceEngine()]
 public/                    模型、音乐、图片（有版权，不进 git）
 ```
 
-配置的每个字段见 `docs/CONFIG.md`；做角色的目标、工具和验收清单见 `docs/GUIDE.md`。
+配置的每个字段见 `docs/CONFIG.md`，常见问题与经验见 `docs/LESSONS.md`。
 
 开发服务器上还有几个给做站用的页面：`?studio` 表情工作台（挑候选表情、配色）、`?chart=/music/歌.mp3` 自动谱面、`?bake` 烘焙头发；右下角"反馈"按钮把截图和一句话存进站点的 `feedback/`。
 

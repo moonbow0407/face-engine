@@ -18,8 +18,7 @@
     "assets",
     "template",
     "docs",
-    "vite.js",
-    "AGENTS.md"
+    "vite.js"
   ],
   "peerDependencies": {
     "three": "0.170.0",
